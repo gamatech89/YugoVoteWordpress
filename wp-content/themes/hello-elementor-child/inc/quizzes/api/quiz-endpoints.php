@@ -140,7 +140,8 @@ function get_quiz_data(WP_REST_Request $request) {
         'category_color'    => function_exists('ygv_get_quiz_category_color') ? ygv_get_quiz_category_color($quiz_id) : '#6A0DAD',
         'category_name'     => function_exists('ygv_get_quiz_category_name') ? ygv_get_quiz_category_name($quiz_id) : 'General',
         'allow_guest_play'  => $allow_guest_play === '1',
-        'questions'         => $response_questions
+        'questions'         => $response_questions,
+        'next'              => function_exists('ygv_quiz_next_payload') ? ygv_quiz_next_payload($quiz_id) : [], // „Sledeći kviz“ na ekranu rezultata
     ]);
 }
 

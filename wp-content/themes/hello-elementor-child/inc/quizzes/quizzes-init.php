@@ -20,6 +20,7 @@ require_once $quizzes_inc_path . 'cpts/taxonomy-question-category.php';
 require_once $quizzes_inc_path . 'cpts/taxonomy-quiz-category.php';
 require_once $quizzes_inc_path . 'quiz-card.php'; // kartica kviza (filter, slajder, preporuke)
 require_once $quizzes_inc_path . 'quiz-landing.php'; // stranica kviza + okvir za stranicu ankete
+require_once $quizzes_inc_path . 'quiz-stats.php'; // brojač igranja, „Sledeći kviz“
 require_once $quizzes_inc_path . 'quiz-share.php'; // deljenje rezultata: kartica, ?rezultat=, brojač
 
 // --- Meta Boxes ---

@@ -140,17 +140,6 @@ const Templates = {
       <p class="ygv-summary-percent">${Math.round(percent)}% tačnih odgovora</p>
       
       ${
-        isGuest
-          ? `
-        <div class="ygv-guest-cta">
-          <p class="ygv-guest-cta-text">Želiš još kvizova i čuvanje rezultata?</p>
-          <a href="/registracija" class="ygv-guest-cta-btn">Kreiraj Nalog Besplatno</a>
-        </div>
-      `
-          : ""
-      }
-      
-      ${
         canShare
           ? `
         <div class="ygv-summary-actions">
@@ -174,6 +163,17 @@ const Templates = {
           Pokušaj ponovo
         </button>
       `
+      }
+      <div class="ygv-next" data-ygv-next hidden></div>
+      ${
+        isGuest
+          ? `
+        <div class="ygv-guest-cta">
+          <p class="ygv-guest-cta-text">Želiš još kvizova i čuvanje rezultata?</p>
+          <a href="/registracija" class="ygv-guest-cta-btn">Kreiraj Nalog Besplatno</a>
+        </div>
+      `
+          : ""
       }
     </div>
   `;
@@ -335,6 +335,7 @@ class Quiz {
 
       this.quizTitle = data.title;
       this.quizPermalink = data.permalink || "";
+      this.quizNext = Array.isArray(data.next) ? data.next : [];
       this.quizDescription = data.description;
       this.quizImage = data.featured_image;
       this.quizData = data.questions;
@@ -635,6 +636,8 @@ class QuizController {
       canShare
     );
     this.sounds.background.pause();
+    ygvMarkPlayed(this.quiz.quizId);
+    ygvRenderNext(this.container, this.quiz.quizNext, this.quiz.isGuest);
     if (canShare) {
       ygvBindShare(this.container, {
         quizId: this.quiz.quizId,
@@ -759,6 +762,82 @@ function ygvShowLoginModal() {
   }
 
   modal.classList.add("is-open");
+}
+
+/**
+ * „Sledeći kviz“ na ekranu rezultata. Server šalje do 8 kandidata (ista kategorija, prvo za goste,
+ * pa najigraniji); ovde se preskaču kvizovi odigrani u ovoj poseti i prikazuju 3.
+ * Klik otvara sledeći kviz odmah u prozoru; link vodi na stranicu kviza (novi tab, bez JS-a).
+ */
+const YGV_PLAYED_KEY = "ygv_played_quizzes";
+
+function ygvPlayedIds() {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(YGV_PLAYED_KEY) || "[]");
+    return Array.isArray(v) ? v.map(String) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function ygvMarkPlayed(quizId) {
+  if (!quizId) return;
+  try {
+    const ids = ygvPlayedIds().filter((id) => id !== String(quizId));
+    ids.push(String(quizId));
+    sessionStorage.setItem(YGV_PLAYED_KEY, JSON.stringify(ids.slice(-50)));
+  } catch (e) {}
+}
+
+function ygvEsc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function ygvPickNext(next, played, count = 3) {
+  const seen = new Set(played.map(String));
+  const fresh = (next || []).filter((q) => q && !seen.has(String(q.id)));
+  return (fresh.length >= count ? fresh : fresh.concat((next || []).filter((q) => q && seen.has(String(q.id))))).slice(0, count);
+}
+
+function ygvRenderNext(root, next, isGuest) {
+  const slot = root.querySelector("[data-ygv-next]");
+  if (!slot) return;
+  const picks = ygvPickNext(next, ygvPlayedIds());
+  if (!picks.length) return;
+
+  slot.innerHTML =
+    '<h3 class="ygv-next__label">Sledeći kviz</h3><div class="ygv-next__list">' +
+    picks
+      .map((q) => {
+        const locked = isGuest && !q.guest_ok;
+        const img = q.image
+          ? '<img src="' + ygvEsc(q.image) + '" alt="" loading="lazy" decoding="async">'
+          : '<i class="ri-question-line" aria-hidden="true"></i>';
+        return (
+          '<a class="ygv-next__card" href="' + ygvEsc(q.permalink) + '" data-ygv-next-id="' + ygvEsc(q.id) +
+          '" style="--next-color:' + ygvEsc(q.category_color || "#4456A6") + '">' +
+          '<span class="ygv-next__img">' + img + "</span>" +
+          '<span class="ygv-next__body">' +
+          (q.category_name ? '<span class="ygv-next__cat">' + ygvEsc(q.category_name) + "</span>" : "") +
+          '<span class="ygv-next__title">' + ygvEsc(q.title) + "</span>" +
+          '<span class="ygv-next__meta">' + ygvEsc(q.questions) + " pitanja" +
+          (locked ? ' · <i class="ri-lock-line" aria-hidden="true"></i> uz nalog' : "") + "</span>" +
+          "</span>" +
+          '<i class="ri-arrow-right-line ygv-next__go" aria-hidden="true"></i>' +
+          "</a>"
+        );
+      })
+      .join("") +
+    "</div>";
+  slot.hidden = false;
+
+  slot.querySelectorAll("[data-ygv-next-id]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      window.ygvRestartQuiz(a.getAttribute("data-ygv-next-id"));
+    });
+  });
 }
 
 /**

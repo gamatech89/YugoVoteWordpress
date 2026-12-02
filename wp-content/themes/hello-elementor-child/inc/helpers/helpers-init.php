@@ -43,3 +43,6 @@ if (file_exists($base . 'public-nonce.php')) {
 if (file_exists($base . 'live-search.php')) {
     require_once $base . 'live-search.php';
 }
+
+// Brojači u post meta + sortiranje po njima (kvizovi, arhive)
+require_once $base . 'post-counters.php';

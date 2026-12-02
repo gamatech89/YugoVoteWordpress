@@ -48,6 +48,10 @@ register_rest_route('yugovote/v1', '/quiz/(?P<id>\d+)/start', [
 
         $attempt_id = (int) round(microtime(true) * 1000);
 
+        if (function_exists('ygv_bump_post_counter')) {
+            ygv_bump_post_counter($quiz_id, YGV_PLAY_COUNT_META); // brojač igranja (i gosti)
+        }
+
         return rest_ensure_response([
             'success'    => true,
             'attempt_id' => $attempt_id,
@@ -75,6 +79,10 @@ register_rest_route('yugovote/v1', '/quiz/(?P<id>\d+)/submit', [
         }
 
         $score_percent = (int) round(($correct / $total) * 100);
+
+        if (function_exists('ygv_bump_post_counter')) {
+            ygv_bump_post_counter($quiz_id, YGV_FINISH_COUNT_META); // odigrano do kraja (i gosti)
+        }
 
         // Only save progress if logged in
         $result = ['awarded_xp' => 0, 'category' => null, 'overall' => null];

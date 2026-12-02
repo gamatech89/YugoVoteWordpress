@@ -475,8 +475,7 @@ add_action('rest_api_init', function () {
             if (get_post_type($id) !== 'quiz' || get_post_status($id) !== 'publish') {
                 return new WP_Error('invalid_quiz', 'Kviz ne postoji.', ['status' => 404]);
             }
-            $n = ygv_quiz_share_count($id) + 1;
-            update_post_meta($id, YGV_SHARE_COUNT_META, $n);
+            $n = ygv_bump_post_counter($id, YGV_SHARE_COUNT_META);
             return rest_ensure_response(['shares' => $n]);
         },
     ]);
