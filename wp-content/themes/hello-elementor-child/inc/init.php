@@ -35,6 +35,9 @@ require_once get_stylesheet_directory() . '/inc/helpers/helpers-init.php';
 // --- LOADING SEO (naslovi, meta opisi, OG, noindex, sitemap) ---
 require_once get_stylesheet_directory() . '/inc/seo/seo-init.php';
 
+// Arhive: /liste/, /vip-osobe/, kategorije kvizova i stavki (šabloni u korenu teme)
+require_once get_stylesheet_directory() . '/inc/archives/archives.php';
+
 
 
 
