@@ -72,7 +72,8 @@ try {
     yuv_showdown_create_tables();
     $cols = $wpdb->get_col("SHOW COLUMNS FROM $table");
     t('nadogradnja: tabela dobija kolonu guest_token', in_array('guest_token', $cols, true), true);
-    t('nadogradnja: verzija šeme 2', (int) get_option('yuv_showdown_db_version'), 2);
+    t('nadogradnja: verzija šeme 3 (v1 → v3 u jednom koraku)', (int) get_option('yuv_showdown_db_version'), 3);
+    t('nadogradnja: UNIQUE (showdown_id, user_id) posle v1', yuv_showdown_has_index($table, 'uniq_showdown_user'), true);
     $idx = $wpdb->get_results("SHOW INDEX FROM $table WHERE Key_name = 'guest_showdown'");
     t('indeks (guest_token, showdown_id) za proveru i prebacivanje', $idx ? $idx[0]->Column_name : null, 'guest_token');
 

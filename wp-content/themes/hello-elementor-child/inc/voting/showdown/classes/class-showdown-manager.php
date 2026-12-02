@@ -183,6 +183,10 @@ class YUV_Showdown_Manager
         ], ['%d', '%d', '%s', '%s', '%s', '%d', '%s']);
 
         if ($inserted === false) {
+            // UNIQUE (showdown_id, user_id): drugi zahtev istog korisnika stigao je u istom trenutku
+            if ($user_id > 0 && stripos((string) $wpdb->last_error, 'Duplicate') !== false) {
+                return ['success' => false, 'already_played' => true, 'message' => 'Već ste odigrali ovaj Showdown'];
+            }
             return ['success' => false, 'message' => 'Greška pri čuvanju rezultata'];
         }
 

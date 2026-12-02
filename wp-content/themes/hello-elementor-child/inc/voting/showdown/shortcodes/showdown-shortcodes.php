@@ -72,6 +72,29 @@ function yuv_showdown_shortcode($atts) {
             <?php endif; ?>
         </header>
 
+        <!-- Bez JS-a arena ne može da radi: poruka umesto prazne arene (css/showdown.css, .sd-fallback) -->
+        <div class="sd-fallback" role="status">
+            <div class="sd-empty">
+                <div class="sd-empty__icon"><i class="ri-error-warning-line" aria-hidden="true"></i></div>
+                <p class="sd-empty__title">Dvoboj se nije učitao</p>
+                <p class="sd-empty__desc">Osveži stranicu. Ako se ponovi, probaj u drugom pregledaču.</p>
+            </div>
+        </div>
+        <noscript>
+            <style>
+                .sd-page.is-checking { visibility: visible; }
+                .sd-page.is-checking .sd-progress, .sd-page.is-checking .sd-arena, .sd-page.is-checking .sd-hint,
+                .sd-page.is-checking .sd-fallback:not(.sd-fallback--nojs) { display: none; }
+            </style>
+            <div class="sd-fallback sd-fallback--nojs">
+                <div class="sd-empty">
+                    <div class="sd-empty__icon"><i class="ri-error-warning-line" aria-hidden="true"></i></div>
+                    <p class="sd-empty__title">Za dvoboj je potreban JavaScript</p>
+                    <p class="sd-empty__desc">Uključi ga u podešavanjima pregledača i osveži stranicu.</p>
+                </div>
+            </div>
+        </noscript>
+
         <!-- Progress -->
         <div class="sd-progress" id="sd-progress">
             <div class="sd-progress__info">

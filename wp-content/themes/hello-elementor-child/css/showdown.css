@@ -1607,3 +1607,29 @@
 .sd-page.is-checking {
   visibility: hidden;
 }
+
+/* Poruka ako JS ne stigne: vidi se samo dok je arena u .is-checking. JS sklanja .is-checking
+   najkasnije posle 8 s (AJAX timeout), pa posle 10 s CSS sam pokazuje naslov i poruku umesto prazne arene.
+   Bez JS-a uopšte: <noscript> u shortcode-u odmah pokazuje svoju poruku. */
+.sd-fallback {
+  display: none;
+}
+
+.sd-page.is-checking .sd-fallback {
+  display: block;
+}
+
+.sd-page.is-checking .showdown-header,
+.sd-page.is-checking .sd-fallback {
+  animation: sd-js-timeout 0s linear 10s forwards;
+}
+
+@keyframes sd-js-timeout {
+  to {
+    visibility: visible;
+  }
+}
+
+.sd-fallback .sd-empty {
+  padding: 32px 24px 48px;
+}

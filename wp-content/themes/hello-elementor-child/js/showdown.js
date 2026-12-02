@@ -36,6 +36,8 @@
          * i posle prijave prebacuje te glasove na nalog.
          */
         ensureGuestToken: function () {
+            // Prijavljen se prepoznaje po nalogu; kolačić bi posle odjave „preneo“ njegove glasove sledećem gostu
+            if (document.body && document.body.classList.contains("logged-in")) return "";
             const m = document.cookie.match(/(?:^|;\s*)yuv_sd_guest=([a-f0-9]{32})(?:;|$)/);
             if (m) return m[1];
             let token = "";

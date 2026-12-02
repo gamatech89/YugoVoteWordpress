@@ -57,4 +57,28 @@ add_action('set_logged_in_cookie', function ($logged_in_cookie, $expire, $expira
         return;
     }
     (new YUV_Showdown_Manager())->claim_guest_sessions((int) $user_id, $token);
+    // Glasovi su sada na nalogu; oznaka gosta više ne treba (i ne sme da pređe na sledećeg gosta na ovom uređaju)
+    yuv_showdown_clear_guest_cookie();
 }, 10, 4);
+
+/**
+ * Odjava: sledeći gost na istom uređaju dobija novu oznaku, a ne ostatke prethodnog.
+ */
+add_action('wp_logout', function () {
+    yuv_showdown_clear_guest_cookie();
+});
+
+function yuv_showdown_clear_guest_cookie(): void
+{
+    unset($_COOKIE[YUV_SHOWDOWN_GUEST_COOKIE]);
+    if (headers_sent()) {
+        return;
+    }
+    setcookie(YUV_SHOWDOWN_GUEST_COOKIE, '', [
+        'expires'  => time() - YEAR_IN_SECONDS,
+        'path'     => '/',
+        'secure'   => is_ssl(),
+        'httponly' => false,
+        'samesite' => 'Lax',
+    ]);
+}
