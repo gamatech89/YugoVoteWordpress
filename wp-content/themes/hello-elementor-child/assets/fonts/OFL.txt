@@ -1,0 +1,5 @@
+Oswald (Oswald-Bold.ttf, Oswald-Medium.ttf — statične instance varijabilnog fonta)
+Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The license is available with a FAQ at: https://openfontlicense.org

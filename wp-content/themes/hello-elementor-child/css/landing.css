@@ -426,3 +426,39 @@
     scroll-snap-align: start;
   }
 }
+
+/* ---------- izazov iz podeljenog linka (?rezultat=8-10) ---------- */
+.ygv-landing-challenge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border-left: 4px solid var(--challenge-color, var(--ygv-l-coral));
+  background: #fff4f2;
+  color: var(--ygv-l-ink);
+  font: 500 15px/1.35 Inter, var(--primary-font, sans-serif);
+}
+
+.ygv-landing-challenge svg,
+.ygv-landing-challenge .ygv-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ygv-l-coral);
+}
+
+.ygv-landing-challenge strong {
+  font-weight: 800;
+  color: var(--ygv-l-navy);
+}
+
+@media (max-width: 768px) {
+  .ygv-landing--quiz .ygv-landing-challenge {
+    order: 1;
+    margin: 4px 0 12px;
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+}

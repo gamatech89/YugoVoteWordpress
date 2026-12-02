@@ -128,6 +128,7 @@ function get_quiz_data(WP_REST_Request $request) {
         'success'           => true,
         'quiz_id'           => $quiz_id,
         'title'             => $quiz_post->post_title,
+        'permalink'         => get_permalink($quiz_id), // link za deljenje (prozor se otvara i sa drugih stranica)
         'description'       => $quiz_description,
         'featured_image'    => $quiz_image,
         'num_questions'     => (int) $num_questions,

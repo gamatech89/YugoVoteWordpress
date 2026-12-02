@@ -63,7 +63,8 @@ add_action('wp_head', function () {
         'og:type'        => $c['type'],
         'og:title'       => $c['title'],
         'og:description' => $c['desc'],
-        'og:url'         => $c['url'] !== '' ? $c['url'] : home_url(add_query_arg([])),
+        // og_url: link koji se deli (npr. sa ?rezultat=) — Facebook čita sliku sa og:url, canonical ostaje čist
+        'og:url'         => $c['og_url'] !== '' ? $c['og_url'] : ($c['url'] !== '' ? $c['url'] : home_url(add_query_arg([]))),
     ];
     foreach ($og as $prop => $val) {
         $esc   = in_array($prop, ['og:url'], true) ? esc_url($val) : esc_attr($val);

@@ -63,6 +63,14 @@ while (have_posts()):
                         <p class="ygv-landing-card__desc"><?php echo esc_html($d['description']); ?></p>
                     <?php endif; ?>
 
+                    <?php $share = ygv_quiz_share_request(); ?>
+                    <?php if ($share): ?>
+                        <p class="ygv-landing-challenge" style="--challenge-color:<?php echo esc_attr($d['category_color']); ?>;">
+                            <?php ygv_icon_e('trophy', 18); ?>
+                            <span>Izazov: <strong><?php echo (int) $share['score']; ?>/<?php echo (int) $share['total']; ?></strong>. <?php echo esc_html(ygv_quiz_share_challenge($share['score'], $share['total'])); ?></span>
+                        </p>
+                    <?php endif; ?>
+
                     <button type="button" class="ygv-landing-cta ygv-quiz-start-btn"
                         data-quiz-id="<?php echo (int) $quiz_id; ?>"
                         <?php echo $d['cta_state'] === 'locked' ? 'data-locked="true"' : ''; ?>>

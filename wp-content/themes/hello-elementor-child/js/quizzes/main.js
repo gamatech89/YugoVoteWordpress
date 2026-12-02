@@ -108,7 +108,7 @@ const Templates = {
     </div>
   `,
 
-  summaryScreen: (score, total, isGuest = false, quizId = null) => {
+  summaryScreen: (score, total, isGuest = false, quizId = null, canShare = false) => {
     const percent = (score / total) * 100;
     let icon, iconClass, title;
 
@@ -150,9 +150,31 @@ const Templates = {
           : ""
       }
       
-      <button class="ygv-btn-primary" onclick="window.ygvRestartQuiz('${quizId}')" style="background-color: var(--quiz-primary-color); margin-top: 20px;">
-        Pokušaj ponovo
-      </button>
+      ${
+        canShare
+          ? `
+        <div class="ygv-summary-actions">
+          <button type="button" class="ygv-btn-primary ygv-share-btn" data-ygv-share style="background-color: var(--quiz-primary-color);">
+            <i class="ri-share-forward-line" aria-hidden="true"></i>
+            Podeli rezultat
+          </button>
+          <div class="ygv-share-fallback" hidden>
+            <button type="button" class="ygv-share-opt" data-ygv-share-copy><i class="ri-link" aria-hidden="true"></i><span>Kopiraj link</span></button>
+            <a class="ygv-share-opt" data-ygv-share-wa target="_blank" rel="noopener"><i class="ri-whatsapp-line" aria-hidden="true"></i><span>WhatsApp</span></a>
+            <a class="ygv-share-opt" data-ygv-share-fb target="_blank" rel="noopener"><i class="ri-facebook-circle-line" aria-hidden="true"></i><span>Facebook</span></a>
+          </div>
+          <p class="ygv-share-status" role="status" aria-live="polite"></p>
+          <button type="button" class="ygv-btn-secondary ygv-retry-btn" onclick="window.ygvRestartQuiz('${quizId}')">
+            Pokušaj ponovo
+          </button>
+        </div>
+      `
+          : `
+        <button class="ygv-btn-primary" onclick="window.ygvRestartQuiz('${quizId}')" style="background-color: var(--quiz-primary-color); margin-top: 20px;">
+          Pokušaj ponovo
+        </button>
+      `
+      }
     </div>
   `;
   },
@@ -312,6 +334,7 @@ class Quiz {
       }
 
       this.quizTitle = data.title;
+      this.quizPermalink = data.permalink || "";
       this.quizDescription = data.description;
       this.quizImage = data.featured_image;
       this.quizData = data.questions;
@@ -603,13 +626,24 @@ class QuizController {
     } catch (e) {
       console.error(e);
     }
+    const canShare = !!this.quiz.quizPermalink;
     this.container.innerHTML = Templates.summaryScreen(
       this.quiz.score,
       this.quiz.quizData.length,
       this.quiz.isGuest,
-      this.quiz.quizId
+      this.quiz.quizId,
+      canShare
     );
     this.sounds.background.pause();
+    if (canShare) {
+      ygvBindShare(this.container, {
+        quizId: this.quiz.quizId,
+        title: this.quiz.quizTitle,
+        permalink: this.quiz.quizPermalink,
+        score: this.quiz.score,
+        total: this.quiz.quizData.length,
+      });
+    }
   }
 }
 
@@ -725,6 +759,97 @@ function ygvShowLoginModal() {
   }
 
   modal.classList.add("is-open");
+}
+
+/**
+ * Deljenje rezultata. Link je stranica kviza sa ?rezultat=8-10 — server za nju pravi karticu
+ * rezultata (og:image). Telefon: meni za deljenje; računar: kopiraj / WhatsApp / Facebook.
+ */
+function ygvShareUrl(permalink, score, total) {
+  const u = new URL(permalink, window.location.origin);
+  u.searchParams.set("rezultat", score + "-" + total);
+  return u.toString();
+}
+
+function ygvShareText(title, score, total) {
+  const challenge = score >= total ? "Možeš li i ti?" : "Možeš li bolje?";
+  return "Moj rezultat: " + score + "/" + total + " na kvizu „" + title + "“. " + challenge;
+}
+
+function ygvCountShare(quizId) {
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (window.quizSettings?.nonce) headers["X-WP-Nonce"] = window.quizSettings.nonce;
+    fetch(window.quizSettings.apiUrl + "/quiz/" + quizId + "/share", {
+      method: "POST",
+      headers,
+      credentials: "same-origin",
+      keepalive: true,
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+async function ygvCopy(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand("copy");
+  ta.remove();
+  if (!ok) throw new Error("copy");
+}
+
+function ygvBindShare(root, r) {
+  const btn = root.querySelector("[data-ygv-share]");
+  const panel = root.querySelector(".ygv-share-fallback");
+  const status = root.querySelector(".ygv-share-status");
+  if (!btn || !panel) return;
+
+  const url = ygvShareUrl(r.permalink, r.score, r.total);
+  const text = ygvShareText(r.title, r.score, r.total);
+  const say = (msg) => {
+    if (status) status.textContent = msg;
+  };
+
+  const wa = panel.querySelector("[data-ygv-share-wa]");
+  const fb = panel.querySelector("[data-ygv-share-fb]");
+  if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(text + " " + url);
+  if (fb) fb.href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
+  [wa, fb].forEach((a) => a && a.addEventListener("click", () => ygvCountShare(r.quizId)));
+
+  const copyBtn = panel.querySelector("[data-ygv-share-copy]");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await ygvCopy(text + " " + url);
+        say("Link je kopiran. Nalepi ga u poruku.");
+        ygvCountShare(r.quizId);
+      } catch (e) {
+        say(url);
+      }
+    });
+  }
+
+  btn.addEventListener("click", async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: r.title, text, url });
+        ygvCountShare(r.quizId);
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return; // korisnik je zatvorio meni
+      }
+    }
+    panel.hidden = !panel.hidden;
+    btn.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+  });
 }
 
 window.ygvRestartQuiz = function (quizId) {

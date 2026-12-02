@@ -199,7 +199,7 @@ function ygv_seo_manual(string $kind, int $id, string $field): string {
  * ---------------------------------------------------------------------- */
 
 /**
- * @return array{title:string,desc:string,url:string,type:string,image:array,noindex:bool}
+ * @return array{title:string,desc:string,url:string,type:string,image:array,noindex:bool,og_url:string}
  */
 function ygv_seo_context(): array {
     static $ctx = null;
@@ -274,6 +274,9 @@ function ygv_seo_context(): array {
         'type'    => $type,
         'image'   => $image ?: ygv_seo_default_image(),
         'noindex' => ygv_seo_is_noindex_request(),
+        'og_url'  => '',
     ];
+    // Npr. inc/quizzes/quiz-share.php: link sa rezultatom kviza ima svoj naslov, sliku i og:url.
+    $ctx = apply_filters('ygv_seo_context', $ctx);
     return $ctx;
 }

@@ -12,7 +12,7 @@ function enqueue_quizzes_assets() {
         'quizzes-css',
         get_stylesheet_directory_uri() . '/css/quizzes.css',
         ['remixicon'], // ✅ Depend on RemixIcon
-        defined('HELLO_ELEMENTOR_CHILD_VERSION') ? HELLO_ELEMENTOR_CHILD_VERSION : '1.0.0'
+        (string) filemtime(get_stylesheet_directory() . '/css/quizzes.css') // nova verzija posle svake izmene
     );
 
     wp_enqueue_script(
