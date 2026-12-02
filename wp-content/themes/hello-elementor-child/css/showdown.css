@@ -690,6 +690,9 @@
   max-width: 1400px;
   margin: 0 auto;
   padding: 48px 24px 80px;
+  /* (i /showdown/ i pojedinačni dvoboj) sjaj .sd-dark::before je 600px: na telefonu je izlazio 105px van
+     ekrana i stranica se ljuljala u stranu. clip, ne hidden: ne pravi novi scroll kontejner. */
+  overflow-x: clip;
 }
 
 .ygv-sd-single .showdown-wrap.sd-dark {
