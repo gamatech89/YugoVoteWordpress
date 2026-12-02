@@ -15,7 +15,7 @@ if (empty($categories)) {
         
         <div class="swiper-wrapper">
             
-            <?php foreach ($categories as $term) : ?>
+            <?php $ygv_slide = 0; foreach ($categories as $term) : $ygv_lazy = $ygv_slide++ > 0 ? ' loading="lazy" decoding="async"' : ''; // 1. slajd je LCP, ostali lazy ?>
                 <?php
                 $term_id = $term->term_id;
                 
@@ -69,13 +69,13 @@ if (empty($categories)) {
                                 <a href="<?php echo esc_url($term_link); ?>" class="cs-home-cat-hero__img-link">
                                     <div class="cs-mascot-wrapper">
                                         <?php if ($logo_url) : ?>
-                                            <img src="<?php echo esc_url($logo_url); ?>" alt="Mascot" class="cs-hero-mascot-img">
+                                            <img src="<?php echo esc_url($logo_url); ?>" alt="Mascot" class="cs-hero-mascot-img"<?php echo $ygv_lazy; ?>>
                                         <?php endif; ?>
                                         <div class="cs-mascot-line"></div>
                                     </div>
                                     <?php if ($featured_image_url) : ?>
                                         <div class="cs-home-cat-hero__featured-img">
-                                            <img src="<?php echo esc_url($featured_image_url); ?>" alt="<?php echo esc_attr($term->name); ?>">
+                                            <img src="<?php echo esc_url($featured_image_url); ?>" alt="<?php echo esc_attr($term->name); ?>"<?php echo $ygv_lazy; ?>>
                                         </div>
                                     <?php endif; ?>
                                 </a>

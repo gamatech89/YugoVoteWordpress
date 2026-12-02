@@ -45,7 +45,7 @@ $default_color = '#4456A6';
                 }
 
                 // Slika
-                $thumbnail = get_the_post_thumbnail_url($list_id, 'large');
+                $thumbnail = get_the_post_thumbnail_url($list_id, $rank === 1 ? 'large' : 'medium_large'); // male kartice ~280 px
                 
                 // Prva kartica je VELIKA, ostale STANDARD
                 $is_hero = ($rank === 1);
@@ -59,7 +59,7 @@ $default_color = '#4456A6';
 
                 <div class="cs-lb-media">
                     <?php if ($thumbnail) : ?>
-                        <img src="<?php echo esc_url($thumbnail); ?>" alt="<?php the_title(); ?>">
+                        <img src="<?php echo esc_url($thumbnail); ?>" alt="<?php the_title_attribute(); ?>" loading="lazy" decoding="async">
                     <?php endif; ?>
                     <span class="cs-lb-cat-badge"><?php echo esc_html($cat_name); ?></span>
                 </div>

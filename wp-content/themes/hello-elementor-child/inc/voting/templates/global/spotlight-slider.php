@@ -30,7 +30,7 @@ $section_label = $mode_labels[$mode] ?? 'Liste';
                     $list_id   = $post->ID;
                     $permalink = get_permalink($list_id);
                     $title     = get_the_title($list_id);
-                    $thumb     = get_the_post_thumbnail_url($list_id, 'large');
+                    $thumb     = get_the_post_thumbnail_url($list_id, 'medium_large'); // kartice ~280 px
 
                     $terms     = get_the_terms($list_id, 'voting_list_category');
                     $term      = ($terms && !is_wp_error($terms)) ? $terms[0] : null;
@@ -56,7 +56,7 @@ $section_label = $mode_labels[$mode] ?? 'Liste';
 
                         <div class="ygv-sp-card__img">
                             <?php if ($thumb) : ?>
-                                <img src="<?php echo esc_url($thumb); ?>" alt="<?php echo esc_attr($title); ?>">
+                                <img src="<?php echo esc_url($thumb); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" decoding="async">
                             <?php else : ?>
                                 <div class="ygv-sp-card__img-placeholder"></div>
                             <?php endif; ?>

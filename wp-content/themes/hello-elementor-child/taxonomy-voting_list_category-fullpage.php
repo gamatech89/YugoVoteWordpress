@@ -290,7 +290,7 @@ get_header();
                         <div class="ygv-subcat-card-v2__top">
                             <div class="ygv-subcat-card-v2__mascot">
                                 <?php if ($sub_logo_url): ?>
-                                    <img src="<?php echo esc_url($sub_logo_url); ?>" alt="<?php echo esc_attr($subcat->name); ?>">
+                                    <img src="<?php echo esc_url($sub_logo_url); ?>" alt="<?php echo esc_attr($subcat->name); ?>" loading="lazy" decoding="async">
                                 <?php else: ?>
                                     <svg viewBox="0 0 24 24" fill="white" opacity="0.5">
                                         <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
@@ -370,7 +370,7 @@ get_header();
                 <a href="<?php echo get_permalink($list_id); ?>" class="ygv-trend-card ygv-trend-card--big">
                     <div class="ygv-trend-card__media">
                         <?php if ($thumbnail): ?>
-                            <img src="<?php echo esc_url($thumbnail); ?>" alt="<?php echo esc_attr(get_the_title($list_id)); ?>">
+                            <img src="<?php echo esc_url($thumbnail); ?>" alt="<?php echo esc_attr(get_the_title($list_id)); ?>" loading="lazy" decoding="async">
                         <?php else: ?>
                             <div class="ygv-trend-card__placeholder"></div>
                         <?php endif; ?>
@@ -392,7 +392,7 @@ get_header();
                     <a href="<?php echo get_permalink($list_id); ?>" class="ygv-trend-card ygv-trend-card--small">
                         <div class="ygv-trend-card__media">
                             <?php if ($thumbnail): ?>
-                                <img src="<?php echo esc_url($thumbnail); ?>" alt="<?php echo esc_attr(get_the_title($list_id)); ?>">
+                                <img src="<?php echo esc_url($thumbnail); ?>" alt="<?php echo esc_attr(get_the_title($list_id)); ?>" loading="lazy" decoding="async">
                             <?php else: ?>
                                 <div class="ygv-trend-card__placeholder"></div>
                             <?php endif; ?>
@@ -454,7 +454,7 @@ get_header();
                 <a href="<?php echo get_permalink($item['id']); ?>" class="ygv-child-list-card">
                     <div class="ygv-child-list-card__media">
                         <?php if ($thumbnail): ?>
-                            <img src="<?php echo esc_url($thumbnail); ?>" alt="<?php echo esc_attr(get_the_title($item['id'])); ?>">
+                            <img src="<?php echo esc_url($thumbnail); ?>" alt="<?php echo esc_attr(get_the_title($item['id'])); ?>" loading="lazy" decoding="async">
                         <?php else: ?>
                             <div class="ygv-child-list-card__placeholder"></div>
                         <?php endif; ?>

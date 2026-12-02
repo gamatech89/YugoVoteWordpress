@@ -38,6 +38,9 @@ require_once get_stylesheet_directory() . '/inc/seo/seo-init.php';
 // Arhive: /liste/, /vip-osobe/, kategorije kvizova i stavki (šabloni u korenu teme)
 require_once get_stylesheet_directory() . '/inc/archives/archives.php';
 
+// Brzina: CSS u <head>, ikonice bez blokiranja
+require_once get_stylesheet_directory() . '/inc/perf.php';
+
 
 
 

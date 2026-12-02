@@ -35,17 +35,10 @@ add_action('wp_enqueue_scripts', 'yuv_enqueue_showdown_assets');
 
 function yuv_enqueue_showdown_assets()
 {
-    // Google Fonts: Inter + Jockey One
+    // Inter i Jockey One već učitava Elementor (lokalno); Google Fonts zahtev je samo blokirao prikaz (~0,9 s).
+    // Remix ikonice: isti handle kao kvizovi (jedan <link>, bez blokiranja — inc/perf.php).
     wp_enqueue_style(
-        'yuv-showdown-fonts',
-        'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Jockey+One&display=swap',
-    [],
-        null
-    );
-
-    // Remix Icons
-    wp_enqueue_style(
-        'yuv-remixicon',
+        'remixicon',
         'https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css',
     [],
         '3.5.0'
@@ -56,7 +49,7 @@ function yuv_enqueue_showdown_assets()
     wp_enqueue_style(
         'yuv-showdown',
         get_stylesheet_directory_uri() . '/css/showdown.css',
-    ['yuv-showdown-fonts', 'yuv-remixicon'],
+    ['remixicon'],
         (string) filemtime(get_stylesheet_directory() . '/css/showdown.css')
     );
 

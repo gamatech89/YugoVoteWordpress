@@ -115,10 +115,11 @@ function ygv_page_loader_head() {
             loader.classList.add('ygv-loader--hidden');
         }
 
-        if (document.readyState === 'complete') {
+        // Sakrij čim je HTML spreman; ranije je čekao 'load' (sve slike), do 3 s crnog ekrana.
+        if (document.readyState !== 'loading') {
             hideLoader();
         } else {
-            window.addEventListener('load', hideLoader);
+            document.addEventListener('DOMContentLoaded', hideLoader);
             setTimeout(hideLoader, 3000);
         }
 

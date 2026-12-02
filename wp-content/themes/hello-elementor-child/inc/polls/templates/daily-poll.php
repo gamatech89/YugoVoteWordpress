@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
     <div class="ygv-daily-poll__left">
         <?php if ($image_url) : ?>
             <div class="ygv-daily-poll__image">
-                <img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr($title); ?>">
+                <img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" decoding="async">
             </div>
         <?php else : ?>
             <div class="ygv-daily-poll__image ygv-daily-poll__image--placeholder">
