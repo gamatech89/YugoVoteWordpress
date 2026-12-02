@@ -984,3 +984,232 @@
     gap: 6px;
   }
 }
+
+/* ========================================
+   DELJENJE LISTE + IZAZOV (?glas=)
+   ======================================== */
+
+.vlp-challenge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin: 0 auto 22px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.vlp-challenge strong {
+  font-weight: 800;
+}
+
+.vlp-challenge__icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.vlp-share {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.vlp-share[hidden] {
+  display: none;
+}
+
+.vlp-share--hero {
+  margin: -8px auto 24px;
+}
+
+.vlp-share__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1e2a5e;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vlp-share__btn:hover,
+.vlp-share__btn:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.vlp-share--panel {
+  margin-bottom: 12px;
+}
+
+.vlp-share--panel .vlp-share__btn {
+  width: 100%;
+  padding: 13px 20px;
+  background: var(--vlp-primary, #2d3a8c);
+  color: #fff;
+  box-shadow: none;
+}
+
+.vlp-share__fallback {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.vlp-share__fallback[hidden] {
+  display: none;
+}
+
+.vlp-share__opt {
+  padding: 8px 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.vlp-share__opt:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.vlp-share--panel .vlp-share__opt {
+  border-color: #e2e8f0;
+  color: #1e293b;
+}
+
+.vlp-share--panel .vlp-share__opt:hover {
+  border-color: var(--vlp-primary, #2d3a8c);
+  background: #fff;
+  color: var(--vlp-primary, #2d3a8c);
+}
+
+.vlp-share__status {
+  margin: 0;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.vlp-share__status:empty {
+  display: none;
+}
+
+/* ========================================
+   POZIV GOSTU (posle 3. glasa)
+   ======================================== */
+
+.ygv-nudge {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 9990;
+  width: min(360px, calc(100vw - 40px));
+  padding: 20px 20px 18px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.25);
+  border-top: 4px solid #fe6555;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.ygv-nudge.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.ygv-nudge__close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: #64748b;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ygv-nudge__title {
+  margin: 0 28px 6px 0;
+  color: #1e293b;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.ygv-nudge__text {
+  margin: 0 0 14px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ygv-nudge__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ygv-nudge__cta {
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #fe6555;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ygv-nudge__cta:hover {
+  color: #fff;
+  filter: brightness(1.05);
+}
+
+.ygv-nudge__later {
+  border: 0;
+  background: none;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .vlp-challenge {
+    font-size: 14px;
+    border-radius: 16px;
+  }
+
+  .ygv-nudge {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+}

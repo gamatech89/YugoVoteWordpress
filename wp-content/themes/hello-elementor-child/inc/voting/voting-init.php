@@ -62,6 +62,9 @@ if (file_exists($voting_inc_path . 'voting-scripts.php')) { // For enqueuing vot
 // Load Frontend List Submission
 require_once $voting_inc_path . 'frontend-submit.php';
 
+// Deljenje liste: ?glas=, kartica „Moj broj 1“, brojač
+require_once $voting_inc_path . 'list-share.php';
+
 // Load Showdown Module (deathmatch voting — replaced legacy Tournament)
 if (file_exists($voting_inc_path . 'showdown/showdown-init.php')) {
     require_once $voting_inc_path . 'showdown/showdown-init.php';

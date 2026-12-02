@@ -129,9 +129,21 @@ function ygv_quiz_share_dir(): array {
  */
 function ygv_quiz_share_image(int $quiz_id, int $score, int $total): ?array {
     $data = ygv_quiz_share_card_data($quiz_id, $score, $total);
+    return ygv_share_cached_card("quiz-{$quiz_id}-{$score}-{$total}", $data, function () use ($data) {
+        return ygv_quiz_share_thumb_path($data['thumb_id']);
+    });
+}
+
+/**
+ * Kartica za deljenje (kviz, lista): crta se pri prvom pozivu i posle čuva u uploads/ygv-share/.
+ * Ime: <base>-<heš>.jpg; heš = verzija izgleda + podaci kartice, pa promena naslova/slike/boje pravi novu.
+ *
+ * @param callable():string $image_path putanja slike za levi panel (zove se samo kad se crta)
+ * @return array{url:string,width:int,height:int,path:string}|null
+ */
+function ygv_share_cached_card(string $base, array $data, callable $image_path): ?array {
     $hash = substr(md5(YGV_SHARE_CARD_VERSION . '|' . wp_json_encode($data)), 0, 10);
     $dir  = ygv_quiz_share_dir();
-    $base = "quiz-{$quiz_id}-{$score}-{$total}";
     $file = "{$base}-{$hash}.jpg";
     $path = $dir['path'] . '/' . $file;
 
@@ -142,7 +154,7 @@ function ygv_quiz_share_image(int $quiz_id, int $score, int $total): ?array {
         if (!file_exists($dir['path'] . '/index.php')) {
             @file_put_contents($dir['path'] . '/index.php', "<?php // Silence is golden.\n");
         }
-        $data['image_path'] = ygv_quiz_share_thumb_path($data['thumb_id']);
+        $data['image_path'] = (string) $image_path();
         $tmp = $path . '.' . wp_generate_password(6, false) . '.tmp';
         if (!ygv_share_card_render($data, $tmp)) {
             @unlink($tmp);
@@ -347,46 +359,87 @@ function ygv_share_card_render(array $d, string $dest): bool {
     }
     imagettftext($im, $pt(46), 0, $x + 72 * $S, 96 * $S, $col($NAVY), $BOLD, 'YugoVote');
 
-    // Naslov kviza: do 2 reda, manji font ako ne staje, pa „…“
-    $title = trim((string) $d['title']);
-    $lines = [];
-    foreach ([42, 38, 34] as $tpx) {
-        $lines = ygv_share_wrap($title, function ($s) use ($text_w, $MED, $tpx) { return $text_w($MED, $tpx, $s); }, $mw);
-        if (count($lines) <= 2) {
-            break;
+    // Tekst u najviše $max redova: prvi font koji staje, inače poslednji sa „…“
+    $fit = function (string $text, string $font, array $sizes, int $max) use ($text_w, $mw): array {
+        $lines = [];
+        foreach ($sizes as $size) {
+            $lines = ygv_share_wrap($text, function ($s) use ($text_w, $font, $size) { return $text_w($font, $size, $s); }, $mw);
+            if (count($lines) <= $max) {
+                return [$lines, $size];
+            }
         }
-    }
-    if (count($lines) > 2) {
-        $lines = array_slice($lines, 0, 2);
-        $last  = $lines[1];
-        while ($last !== '' && $text_w($MED, $tpx, $last . '…') > $mw) {
+        $lines = array_slice($lines, 0, $max);
+        $last  = $lines[$max - 1];
+        while ($last !== '' && $text_w($font, $size, $last . '…') > $mw) {
             $last = rtrim(mb_substr($last, 0, -1, 'UTF-8'));
         }
-        $lines[1] = rtrim($last, " ,;:–-") . '…';
-    }
+        $lines[$max - 1] = rtrim($last, " ,;:–-") . '…';
+        return [$lines, $size];
+    };
 
-    // Srednji blok (natpis, rezultat, naslov) centriran između loga (y 120) i dugmeta (y 470).
-    // Visine su izmerene za Oswald: verzal 26px ≈ 20, cifre 196px ≈ 153, red naslova ≈ 0.8 em.
-    $line_step = (int) round($tpx * 1.28);
-    $block = 20 + 26 + 153 + 34 + (int) round($tpx * 0.8) + (count($lines) - 1) * $line_step;
-    $top   = 120 + (int) max(0, (350 - $block) / 2);
-    $label_y = $top + 20;
-    $score_y = $label_y + 26 + 153;
-    $title_y = $score_y + 34 + (int) round($tpx * 0.8);
+    if (($d['kind'] ?? 'quiz') === 'pick') {
+        // Lista: MOJ BROJ 1 / ime stavke (krupno) / na listi „…“ — centrirano između loga i dugmeta.
+        // Oswald: verzal ≈ 0.78 em, mala slova sa x-visinom ≈ 0.8 em reda.
+        [$names, $npx] = $fit(trim((string) $d['name']), $BOLD, [96, 84, 72, 62], 2);
+        [$subs, $spx]  = $fit('na listi „' . trim((string) $d['title']) . '“', $MED, [36, 32, 30], 2);
+        $name_step = (int) round($npx * 1.1);
+        $sub_step  = (int) round($spx * 1.3);
+        $block = 20 + 30 + (int) round($npx * 0.78) + (count($names) - 1) * $name_step + 30 + (int) round($spx * 0.8) + (count($subs) - 1) * $sub_step;
+        $top     = 120 + (int) max(0, (350 - $block) / 2);
+        $label_y = $top + 20;
+        $y       = $label_y + 30 + (int) round($npx * 0.78);
+        $spaced($x + 2 * $S, $label_y * $S, $MED, 26, $CORAL, (string) ($d['label'] ?? 'MOJ BROJ 1'), 4);
+        foreach ($names as $line) {
+            imagettftext($im, $pt($npx), 0, $x - 2 * $S, $y * $S, $col($NAVY), $BOLD, $line);
+            $y += $name_step;
+        }
+        $y += 30 - $name_step + (int) round($spx * 0.8);
+        foreach ($subs as $line) {
+            imagettftext($im, $pt($spx), 0, $x, $y * $S, $col([0x5B, 0x67, 0x9E]), $MED, $line);
+            $y += $sub_step;
+        }
+    } else {
+        // Naslov kviza: do 2 reda, manji font ako ne staje, pa „…“
+        $title = trim((string) $d['title']);
+        $lines = [];
+        foreach ([42, 38, 34] as $tpx) {
+            $lines = ygv_share_wrap($title, function ($s) use ($text_w, $MED, $tpx) { return $text_w($MED, $tpx, $s); }, $mw);
+            if (count($lines) <= 2) {
+                break;
+            }
+        }
+        if (count($lines) > 2) {
+            $lines = array_slice($lines, 0, 2);
+            $last  = $lines[1];
+            while ($last !== '' && $text_w($MED, $tpx, $last . '…') > $mw) {
+                $last = rtrim(mb_substr($last, 0, -1, 'UTF-8'));
+            }
+            $lines[1] = rtrim($last, " ,;:–-") . '…';
+        }
 
-    // MOJ REZULTAT
-    $spaced($x + 2 * $S, $label_y * $S, $MED, 26, $CORAL, 'MOJ REZULTAT', 4);
+        // Srednji blok (natpis, rezultat, naslov) centriran između loga (y 120) i dugmeta (y 470).
+        // Visine su izmerene za Oswald: verzal 26px ≈ 20, cifre 196px ≈ 153, red naslova ≈ 0.8 em.
+        $line_step = (int) round($tpx * 1.28);
+        $block = 20 + 26 + 153 + 34 + (int) round($tpx * 0.8) + (count($lines) - 1) * $line_step;
+        $top   = 120 + (int) max(0, (350 - $block) / 2);
+        $label_y = $top + 20;
+        $score_y = $label_y + 26 + 153;
+        $title_y = $score_y + 34 + (int) round($tpx * 0.8);
 
-    // 8/10
-    $score = (string) (int) $d['score'];
-    $total = '/' . (int) $d['total'];
-    imagettftext($im, $pt(196), 0, $x - 4 * $S, $score_y * $S, $col($NAVY), $BOLD, $score);
-    $sw = $text_w($BOLD, 196, $score);
-    imagettftext($im, $pt(112), 0, $x - 4 * $S + $sw + 10 * $S, $score_y * $S, $col($NAVY_L), $BOLD, $total);
+        // MOJ REZULTAT
+        $spaced($x + 2 * $S, $label_y * $S, $MED, 26, $CORAL, 'MOJ REZULTAT', 4);
 
-    foreach ($lines as $line) {
-        imagettftext($im, $pt($tpx), 0, $x, $title_y * $S, $col($NAVY), $MED, $line);
-        $title_y += $line_step;
+        // 8/10
+        $score = (string) (int) $d['score'];
+        $total = '/' . (int) $d['total'];
+        imagettftext($im, $pt(196), 0, $x - 4 * $S, $score_y * $S, $col($NAVY), $BOLD, $score);
+        $sw = $text_w($BOLD, 196, $score);
+        imagettftext($im, $pt(112), 0, $x - 4 * $S + $sw + 10 * $S, $score_y * $S, $col($NAVY_L), $BOLD, $total);
+
+        foreach ($lines as $line) {
+            imagettftext($im, $pt($tpx), 0, $x, $title_y * $S, $col($NAVY), $MED, $line);
+            $title_y += $line_step;
+        }
     }
 
     // Dugme „Možeš li bolje?“ — dno poravnato sa slikom

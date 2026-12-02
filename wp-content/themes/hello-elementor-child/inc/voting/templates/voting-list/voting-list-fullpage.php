@@ -734,6 +734,8 @@ if (!empty($voting_items_ids)) {
             <?php endif; ?>
             
             <h1 class="vlp-hero__title"><?php echo esc_html($list_title); ?></h1>
+
+            <?php if (function_exists('ygv_list_share_banner')) { ygv_list_share_banner(); } // ?glas= → „Izazov: broj 1 je …“ ?>
             
             <?php 
             // Get full description text
@@ -766,6 +768,8 @@ if (!empty($voting_items_ids)) {
                 -->
             </div>
             
+            <?php if (function_exists('ygv_list_share_button')) { ygv_list_share_button((int) $voting_list_id, 'hero'); } ?>
+
             <!-- User Progress -->
             <div class="vlp-user-progress">
                 <div class="vlp-user-progress__bar">
@@ -982,6 +986,7 @@ if (!empty($voting_items_ids)) {
         </div>
         
         <footer class="vlp-panel__footer">
+            <?php if (function_exists('ygv_list_share_button')) { ygv_list_share_button((int) $voting_list_id, 'panel'); } ?>
             <p class="vlp-panel__tip">💡 Kliknite X pored stavke da uklonite glas</p>
         </footer>
     </aside>
