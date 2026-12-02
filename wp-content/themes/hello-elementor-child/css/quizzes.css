@@ -1621,6 +1621,13 @@
    DELJENJE REZULTATA
 ======================================== */
 
+/* .cs-quiz-container centrira (flex), pa bi se ekran rezultata skupio na širinu sadržaja
+   i dugmad bi menjala širinu kad se otvori red za deljenje */
+.cs-quiz-container > .ygv-quiz-summary {
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .ygv-summary-actions {
   display: flex;
   flex-direction: column;
