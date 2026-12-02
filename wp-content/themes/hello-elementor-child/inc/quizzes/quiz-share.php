@@ -162,7 +162,9 @@ function ygv_quiz_share_image(int $quiz_id, int $score, int $total): ?array {
         }
     }
 
-    return ['url' => $dir['url'] . '/' . $file, 'width' => 1200, 'height' => 630, 'path' => $path];
+    // home/siteurl u bazi su http; WP slike priloga prebacuje na https (set_url_scheme), wp_upload_dir ne —
+    // bez ovoga og:image ide preko 301, a Viber/WhatsApp ne moraju da prate preusmerenje.
+    return ['url' => set_url_scheme($dir['url'] . '/' . $file), 'width' => 1200, 'height' => 630, 'path' => $path];
 }
 
 /** Putanja do „large“ verzije slike kviza (manje memorije od originala), inače original. */

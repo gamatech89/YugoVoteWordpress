@@ -80,6 +80,7 @@ ok('canonical = čista stranica', canonical(body) == quiz, canonical(body))
 img = meta(body, 'property', 'og:image') or ''
 ok('og:image = kartica', bool(re.search(rf'/ygv-share/quiz-{qid}-{score}-{total}-[a-f0-9]{{10}}\.jpg$', img)), img)
 ok('twitter:image = kartica', meta(body, 'name', 'twitter:image') == img)
+ok('og:image ista šema kao sajt (bez 301 na https)', img.startswith(BASE.split('://')[0] + '://'), img)
 ok('og:image dimenzije', (meta(body, 'property', 'og:image:width'), meta(body, 'property', 'og:image:height')) == ('1200', '630'))
 ok('traka izazova', f'Izazov: <strong>{score}/{total}</strong>' in body)
 ok('nema noindex (canonical je dovoljan)', 'noindex' not in (meta(body, 'name', 'robots') or ''))
