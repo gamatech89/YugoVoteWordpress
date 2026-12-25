@@ -7,6 +7,7 @@ require_once $acc . 'helpers.php';
 require_once $acc . 'account-hooks.php';
 require_once $acc . 'account-scripts.php';
 require_once $acc . 'ajax-login.php';
+require_once $acc . 'google-login.php';
 
 $sc = $acc . 'shortcodes';
 if (is_dir($sc)) foreach (glob($sc.'/*.php') as $f) require_once $f;

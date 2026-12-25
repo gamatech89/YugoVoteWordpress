@@ -4121,30 +4121,22 @@ button.ygv-quiz-card__btn:hover,
   gap: 12px;
 }
 
-.ygv-auth-social-btn {
+.ygv-google-btn {
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 12px;
-  width: 100%;
-  padding: 14px;
-  font-size: 15px;
-  font-weight: 500;
-  border: 2px solid var(--ygv-border);
-  border-radius: 10px;
-  background: white;
-  cursor: pointer;
-  transition: all 0.2s;
+  min-height: 44px;
+  color-scheme: light;
 }
 
-.ygv-auth-social-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.ygv-google-msg[hidden] {
+  display: none;
 }
 
-.ygv-auth-social-btn:not(:disabled):hover {
-  background: #f8fafc;
-  border-color: var(--ygv-text-light);
+.ygv-google-terms {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ygv-text-light);
 }
 
 /* Footer */

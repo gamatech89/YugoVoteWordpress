@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-define('HELLO_ELEMENTOR_CHILD_VERSION', '2.0.6'); // 2.0.6: TikTok i YouTube na Kontakt stranici
+define('HELLO_ELEMENTOR_CHILD_VERSION', '2.0.7'); // 2.0.7: prijava preko Google-a
 
 // **** LOAD THEME CONFIGURATION CONSTANTS ****
 if (file_exists(get_stylesheet_directory() . '/inc/config.php')) {
