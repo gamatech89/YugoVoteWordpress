@@ -65,11 +65,39 @@ add_filter('lostpassword_url', function($lostpassword_url, $redirect){
     return $url;
 }, 10, 2);
 
-/** Redirect wp-login.php?action=lostpassword to custom page */
-add_action('login_form_lostpassword', function(){
-    wp_redirect(home_url('/zaboravljena-lozinka/'));
-    exit;
-});
+/**
+ * wp-login.php?action=lostpassword → naša stranica.
+ * POST je slanje forme: prvo mora da se pošalje mejl, pa tek onda preusmerenje.
+ * GET nosi i grešku iz linka u mejlu (invalidkey / expiredkey).
+ */
+if (!function_exists('ygv_handle_lostpassword')) {
+    function ygv_handle_lostpassword() {
+        $page = home_url('/zaboravljena-lozinka/');
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $result = retrieve_password();
+
+            if (!is_wp_error($result)) {
+                $url = add_query_arg('checkemail', 'confirm', $page);
+            } else {
+                $map = [
+                    'empty_username' => 'empty',
+                    'invalid_email'  => 'invalidcombo',
+                    'invalidcombo'   => 'invalidcombo',
+                ];
+                $url = add_query_arg('error', $map[$result->get_error_code()] ?? 'failed', $page);
+            }
+        } else {
+            $error = isset($_GET['error']) ? sanitize_key($_GET['error']) : '';
+            $url   = in_array($error, ['invalidkey', 'expiredkey'], true) ? add_query_arg('error', $error, $page) : $page;
+        }
+
+        wp_safe_redirect($url);
+        exit;
+    }
+}
+add_action('login_form_lostpassword', 'ygv_handle_lostpassword');
+add_action('login_form_retrievepassword', 'ygv_handle_lostpassword');
 
 /** After logout send to custom login with flag */
 add_filter('logout_url', function($logout_url, $redirect){

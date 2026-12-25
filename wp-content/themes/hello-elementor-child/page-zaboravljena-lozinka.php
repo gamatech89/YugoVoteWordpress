@@ -39,6 +39,12 @@ if (isset($_GET['error'])) {
         case 'empty':
             $message = 'Molimo unesite korisničko ime ili email adresu.';
             break;
+        case 'invalidkey':
+            $message = 'Link za resetovanje lozinke nije ispravan. Zatražite novi.';
+            break;
+        case 'expiredkey':
+            $message = 'Link za resetovanje lozinke je istekao. Zatražite novi.';
+            break;
         default:
             $message = 'Došlo je do greške. Pokušajte ponovo.';
     }

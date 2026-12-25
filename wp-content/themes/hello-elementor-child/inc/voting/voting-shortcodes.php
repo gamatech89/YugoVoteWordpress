@@ -356,6 +356,9 @@ if (!function_exists('cs_voting_mega_menu_shortcode')) {
             return '';
         }
 
+        // Abecedno, ali Biznis ide na kraj (iza Trendy)
+        usort($parent_terms, fn($a, $b) => ($a->slug === 'biznis') <=> ($b->slug === 'biznis'));
+
         // Provera trenutnog objekta za aktivnu klasu
         $current_object = get_queried_object();
         $current_term_id = 0;
